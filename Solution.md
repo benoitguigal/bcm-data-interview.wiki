@@ -4,7 +4,7 @@
 ~ 8 hours
 
 ### Challenges 
-- [x] The application wrote works properly. 
+- [x] The application works properly. 
 - [x] The code is tested (50%) 
 - [x] Use the real definitions of the regions
 - [x] Scalability (use MySQL for most computations)
@@ -71,16 +71,16 @@ on TimeDiff(t1.hour, t2.hour) = MAKETIME(3, 0, 0) and t1.region_name = t2.region
 #### *If you were to develop the same application where the temperatures dataset grows by 1Go per minute, what would you do differently?*
 
 It depends if we want to store the input data (to apply different aggregation on historic data later on for example)
-* If we do not want to store the input data, I would just keep MySQL, create temporary tables for every hour and discard them when the computations are done. 
+* If we do not want to store the input data, I would just keep MySQL, create temporary tables for every hour and discard them when the computation is done. 
 * If we want to store the input data, I would switch to distributed storage like Hadoop or Cassandra and use MapReduce, Hive or Spark as a computation framework.  
 
 #### *If our data source was to emit multiple versions (corrections for instance) of the same data, what could be the different applicable strategies?*
 
-I would to keep historic data in order to re-run the computation for the region and hour concerned en update the final table.  
+I would keep historic data in order to re-run the computation for the region and hour concerned and update the final table.  
 
 #### *What infrastructure, products, workflow scheduler, would you use to make sure the whole pipeline runs fine in production?*
 
-* Infrastructure: Google Cloud or AWS for dynamic resizing, fault tolerance and backups. Given that the pipeline is run once very hour, I would consider using a serverless compute service like AWS Lambda.
+* Infrastructure: Google Cloud or AWS for dynamic resizing, fault tolerance and backups. Given that the pipeline is run once every hour, I would consider using a serverless compute service like AWS Lambda.
 * Continuous integration and deployment: Jenkins
 * Monitoring: DatadogHQ
 * Incident response: PagerDuty  
