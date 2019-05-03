@@ -8,9 +8,11 @@
 - [x] The code is tested (50%) 
 - [x] Use the real definitions of the regions
 - [x] Scalability (use MySQL for most computations)
-- [] Error handling 
-- [] Continiuous integration 
-- [] Backup
+- [ ] Explanation of the architecture/technology with details
+- [ ] Error handling 
+- [ ] Continuous integration 
+- [ ] Backup
+
 
 ### Tech choices 
 I used Python with different libraries:
@@ -27,10 +29,10 @@ Virtualenv with Python 3.6
 
 ### Installation 
 ```
-pip install requirements.txt
+pip install -r requirements.txt
 source env.sh
 ```
- where `env.sh` export the variables `MOCKAROO_API_KEY`, `MYSQL_HOST`, `MYSQL_PWD`
+ where `env.sh` export the environment variables `MOCKAROO_API_KEY`, `MYSQL_HOST`, `MYSQL_PWD`
 
 ### Run the tests
 `python -m unittest` 
@@ -42,14 +44,38 @@ source env.sh
 ![](https://github.com/benoitguigal/bcm-data-interview/raw/master/images/pipeline.jpeg)
 
 
-* Http connectors allow to retrive and parse data from *Mockaroo* and *Datanova*
+* Http connectors retrieve and parse data from *Mockaroo* and *Datanova*
 * Geographic frontiers for french regions (from *Datanova*) are loaded to the `MySQL` table `region`. We use the geometry data type to store polygons and multipolygons. They are converted using the MySQL function `GeomFromGeoJSON`.
-* Mock temperature data from *Mockaroo* are transformed using a set of recipes:
+* Mock temperature data from *Mockaroo* are transformed using a set of Python recipes:
   * `filter_country`: remove non french records
   * `filter_null`: remove null records
   * `add_geo_json`: convert (lon, lat) to the string "POINT($lon $lat)"
   * `add_current_hour`: add current hour at import time
 * This data is then loaded to the MySQL table `temperature` where we use the geometry data type to store geographic points. 
-* We join the table `temperature` with the table `region` taking advantage of spatial capabilities of MySQL to compute in which region is a temperature record. 
-* We compute the mean temperature for every hour with a `GROUP_BY`
+* The table `temperature` is joined with the table `region` using Peewee ORM and the spatial capabilities of MySQL.  
+* The mean temperature for every hour is computed with a `SELECT AVG(temperature) GROUP_BY(region, hour)`
+* For every run of the pipeline, we only perform the computation on the new data.
+
+### Questions 
+
+*If you were to develop the same application where the temperatures dataset grows by 1Go per minute, what would you do differently?*
+
+It depends if we want to store the input data (to apply different aggregation on historic data later on for example)
+* If we do not want to store the input data, I would just keep MySQL, create temporary tables for every hour and discard them when the computations are done. 
+* If we want to store the input data, I would switch to distributed storage like Hadoop or Cassandra and use MapReduce, Hive or Spark as a computation framework.  
+
+*If our data source was to emit multiple versions (corrections for instance) of the same data, what could be the different applicable strategies?*
+
+I would to keep historic data in order to re-run the computation for the region and hour concerned en update the final table.  
+
+*What infrastructure, products, workflow scheduler, would you use to make sure the whole pipeline runs fine in production?*
+
+* Infrastructure: Google Cloud or AWS for dynamic resizing, fault tolerance and backups. Given that the pipeline is run once very hour, I would consider using a serverless compute service like AWS Lambda.
+* Continuous integration and deployment: Jenkins
+* Monitoring: DatadogHQ
+* Incident response: PagerDuty  
+* Worflow scheduler: Apache Airflow 
+
+*Some months later, we think to apply another aggregation/model to the input data. How would your architecture evolve to integrate this challenge?*
+
 
