@@ -56,19 +56,19 @@ source env.sh
 * The mean temperature for every hour is computed with a `SELECT AVG(temperature) GROUP_BY(region, hour)`
 * For every run of the pipeline, we only perform the computation on the new data.
 
-### Questions 
+## Questions 
 
-*If you were to develop the same application where the temperatures dataset grows by 1Go per minute, what would you do differently?*
+#### *If you were to develop the same application where the temperatures dataset grows by 1Go per minute, what would you do differently?*
 
 It depends if we want to store the input data (to apply different aggregation on historic data later on for example)
 * If we do not want to store the input data, I would just keep MySQL, create temporary tables for every hour and discard them when the computations are done. 
 * If we want to store the input data, I would switch to distributed storage like Hadoop or Cassandra and use MapReduce, Hive or Spark as a computation framework.  
 
-*If our data source was to emit multiple versions (corrections for instance) of the same data, what could be the different applicable strategies?*
+#### *If our data source was to emit multiple versions (corrections for instance) of the same data, what could be the different applicable strategies?*
 
 I would to keep historic data in order to re-run the computation for the region and hour concerned en update the final table.  
 
-*What infrastructure, products, workflow scheduler, would you use to make sure the whole pipeline runs fine in production?*
+#### *What infrastructure, products, workflow scheduler, would you use to make sure the whole pipeline runs fine in production?*
 
 * Infrastructure: Google Cloud or AWS for dynamic resizing, fault tolerance and backups. Given that the pipeline is run once very hour, I would consider using a serverless compute service like AWS Lambda.
 * Continuous integration and deployment: Jenkins
@@ -76,7 +76,7 @@ I would to keep historic data in order to re-run the computation for the region 
 * Incident response: PagerDuty  
 * Worflow scheduler: Apache Airflow 
 
-*Some months later, we think to apply another aggregation/model to the input data. How would your architecture evolve to integrate this challenge?*
+#### *Some months later, we think to apply another aggregation/model to the input data. How would your architecture evolve to integrate this challenge?*
 
 If we do not want to apply the model on historical data, we can just make a new branch in the pipeline, making sure we have enough memory to perform all the computations with the same speed as before. 
 If we want to apply the aggregation on historical data, we can run it as a background task with low priority. 
