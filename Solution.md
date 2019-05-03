@@ -47,7 +47,7 @@ The following SQL will return the desired dataset
 SELECT t1.temperature, t1.hour, t1.region_name, t2.temperature as temperature3HoursBefore
 FROM `temperaturebyregion` as t1
 LEFT JOIN `temperaturebyregion` as t2
-on TimeDiff(t1.hour, t2.hour) = MAKETIME(1, 0, 0) and t1.region_name = t2.region_name
+on TimeDiff(t1.hour, t2.hour) = MAKETIME(3, 0, 0) and t1.region_name = t2.region_name
 ```
 
 ## Architecture 
