@@ -78,4 +78,6 @@ I would to keep historic data in order to re-run the computation for the region 
 
 *Some months later, we think to apply another aggregation/model to the input data. How would your architecture evolve to integrate this challenge?*
 
+If we do not want to apply the model on historical data, we can just make a new branch in the pipeline, making sure we have enough memory to perform all the computations with the same speed as before. 
+If we want to apply the aggregation on historical data, we can run it as a background task with low priority. 
 
